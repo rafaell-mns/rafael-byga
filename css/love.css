@@ -559,9 +559,9 @@ body.is-locked {
     }
 
     .polaroid {
-    width: min(11rem, 48vw, 28svh))
+    width: min(11rem, 48vw, 28svh);
     padding: 0.5rem 0.5rem 0.3rem;
-}
+    }
 
     .polaroid__legenda {
         font-size: 1.3rem;
@@ -589,5 +589,35 @@ body.is-locked {
 @media (prefers-reduced-motion: reduce) {
     .petalas {
         display: none;
+    }
+}
+
+.cena:has(.polaroid--paisagem) {
+    grid-template-columns: minmax(14rem, 25rem) minmax(0, 32rem);
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+}
+
+.polaroid.polaroid--paisagem {
+    max-width: 25rem;
+    padding: 0.85rem 0.85rem 0.65rem;
+}
+
+.polaroid.polaroid--paisagem .polaroid__foto {
+    aspect-ratio: 4 / 3;
+}
+
+.polaroid.polaroid--paisagem .polaroid__legenda {
+    font-size: 1.8rem;
+}
+
+@media (max-width: 700px) {
+    .cena:has(.polaroid--paisagem),
+    .cena:has(.polaroid--paisagem):nth-of-type(even) {
+        grid-template-columns: minmax(0, 26rem);
+    }
+
+    .polaroid.polaroid--paisagem {
+        width: min(17.5rem, 78vw, 36svh);
+        max-width: none;
     }
 }
