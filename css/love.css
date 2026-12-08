@@ -218,6 +218,54 @@ body.is-locked {
     overflow: visible;
 }
 
+.polaroid {
+    --giro: -3deg;
+    position: relative;
+    width: 100%;
+    max-width: 17rem;
+    justify-self: center;
+    padding: 0.7rem 0.7rem 0.5rem;
+    background: #fff;
+    border: 2px solid var(--tinta);
+    box-shadow: 4px 6px 0 rgba(42, 38, 48, 0.18), 0 10px 24px rgba(42, 38, 48, 0.12);
+    rotate: var(--giro);
+    text-align: center;
+}
+
+.polaroid__foto {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+    background: var(--pauta);
+    border: 1px solid rgba(42, 38, 48, 0.25);
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+.polaroid__legenda {
+    font-family: var(--mao);
+    font-weight: 700;
+    font-size: 1.6rem;
+    line-height: 1;
+    padding: 0.55rem 0 0.35rem;
+    color: var(--tinta);
+}
+
+.polaroid__fita {
+    position: absolute;
+    top: -0.85rem;
+    left: 50%;
+    width: 5rem;
+    height: 1.6rem;
+    translate: -50% 0;
+    rotate: -4deg;
+    background: rgba(244, 163, 184, 0.65);
+    border-left: 2px dashed rgba(255, 255, 255, 0.7);
+    border-right: 2px dashed rgba(255, 255, 255, 0.7);
+}
+
 .cena--abertura {
     display: flex;
     flex-direction: column;
@@ -508,6 +556,15 @@ body.is-locked {
     .rabisco {
         width: min(12rem, 52vw, 30svh);
         justify-self: center;
+    }
+
+    .polaroid {
+    width: min(11rem, 48vw, 28svh))
+    padding: 0.5rem 0.5rem 0.3rem;
+}
+
+    .polaroid__legenda {
+        font-size: 1.3rem;
     }
 
     /* coração em cima, boneco embaixo à esquerda apontando para ele */

@@ -288,6 +288,7 @@
 
     // detalhes coloridos "estalam" com mola de verdade (no tempo, não na rolagem)
     function estalar(alvos, tl) {
+        if (!alvos.length) return;
         const indo = !tl.scrollTrigger || tl.scrollTrigger.direction >= 0;
         if (indo) {
             gsap.fromTo(alvos, { scale: 0 }, { scale: 1, duration: 1.2, ease: 'elastic.out(1.2, 0.3)', stagger: 0.08, overwrite: true });
@@ -324,14 +325,14 @@
     }
 
     function coreografarCena(tl, cena, t, ultima, pequeno, divisoes) {
-        const rabisco = cena.querySelector('.rabisco');
+        const rabisco = cena.querySelector('.rabisco, .polaroid');
         const tracos = cena.querySelectorAll('.traco');
         const detalhes = cena.querySelectorAll('.preenche, .bochecha');
         // no celular as palavras inteiras se mexem (menos elementos = sem engasgo)
         const divisao = SplitText.create(cena.querySelector('.cena__texto'), { type: pequeno ? 'words' : 'words,chars' });
         divisoes.push(divisao);
         const pedacos = pequeno ? divisao.words : divisao.chars;
-        gsap.set(detalhes, { scale: 0, transformOrigin: '50% 50%' });
+        if (detalhes.length) gsap.set(detalhes, { scale: 0, transformOrigin: '50% 50%' });
 
         // camada 1: entrada do desenho com sobra elástica
         // camada 2: o traço se desenha
@@ -342,11 +343,11 @@
             .fromTo(rabisco,
                 { autoAlpha: 0, y: 180, scale: 0.4, rotate: -18, filter: 'blur(0px)' },
                 { autoAlpha: 1, y: 0, scale: 1, rotate: 0, duration: 1, ease: 'back.out(1.7)' }, t)
-            .from(tracos, { drawSVG: '0%', duration: 1.2, stagger: 0.12, ease: 'power1.inOut' }, t + 0.1)
             .fromTo(pedacos,
                 { autoAlpha: 0, yPercent: 130, scale: 0.3, rotate: 12, filter: 'blur(14px)' },
                 { autoAlpha: 1, yPercent: 0, scale: 1, rotate: 0, filter: 'blur(0px)', duration: 0.7, stagger: pequeno ? 0.07 : 0.018, ease: 'power3.out' }, t + 0.3)
             .call(estalar, [detalhes, tl], t + 1.3);
+            if (tracos.length) tl.from(tracos, { drawSVG: '0%', duration: 1.2, stagger: 0.12, ease: 'power1.inOut' }, t + 0.1);
 
         if (ultima) {
             // a seta desce apontando para a pergunta e o fundo volta ao papel
