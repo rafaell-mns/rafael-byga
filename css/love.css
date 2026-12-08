@@ -163,7 +163,7 @@ body.is-locked {
 }
 
 .anima .trilho {
-    height: calc(var(--cenas, 5) * 125svh + 100svh);
+    height: calc(var(--cenas, 5) * 150svh + 100svh);
 }
 
 .anima .palco {
@@ -206,64 +206,98 @@ body.is-locked {
     order: -1;
 }
 
+.cena:nth-of-type(even) .polaroid {
+    justify-self: start;
+}
+
 .cena__texto {
     font-family: var(--mao);
     font-weight: 700;
-    font-size: clamp(2.25rem, 6.5vw, 4rem);
-    line-height: 1.12;
+    font-size: clamp(1.55rem, 3.4vw + 0.4rem, 2.4rem);
+    line-height: 1.18;
 }
 
-.rabisco {
-    width: 100%;
-    overflow: visible;
-}
-
+/* --- POLAROID --- */
 .polaroid {
-    --giro: -3deg;
+    --inclina: 0deg;
+    --proporcao: 1;   /* largura/altura da foto: 3/4 em pé, 4/3 deitada */
+    --largura: 19rem; /* largura máxima da polaroid no computador */
     position: relative;
     width: 100%;
-    max-width: 17rem;
+    max-width: var(--largura);
     justify-self: center;
-    padding: 0.7rem 0.7rem 0.5rem;
+    padding: 0.8rem 0.8rem 0;
     background: #fff;
     border: 2px solid var(--tinta);
-    box-shadow: 4px 6px 0 rgba(42, 38, 48, 0.18), 0 10px 24px rgba(42, 38, 48, 0.12);
-    rotate: var(--giro);
-    text-align: center;
+    box-shadow: 4px 6px 0 var(--tinta);
+}
+
+/* com GSAP a inclinação é aplicada pelo JS (evita briga com o transform dele) */
+html:not(.anima) .polaroid {
+    rotate: var(--inclina);
+}
+
+html:not(.anima) html:not(.anima) .adesivo {
+    rotate: 12deg;
 }
 
 .polaroid__foto {
-    display: block;
+    position: relative;
+    aspect-ratio: var(--proporcao);
+    overflow: hidden;
+    border: 2px solid var(--tinta);
+    background: linear-gradient(135deg, #ffe6ee, #e6f0ff);
+    display: grid;
+    place-items: center;
+}
+
+/* aparece quando a foto ainda não foi colocada na pasta */
+.polaroid__foto::before {
+    content: '♥';
+    font-size: 3rem;
+    color: var(--rosa);
+}
+
+.polaroid__foto::after {
+    content: attr(data-vaga);
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.6rem;
+    text-align: center;
+    font-size: 0.9rem;
+    line-height: 1.2;
+    color: var(--tinta-suave);
+}
+
+.polaroid__foto img {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
     width: 100%;
-    height: auto;
-    aspect-ratio: 3 / 4;
+    height: 100%;
     object-fit: cover;
-    background: var(--pauta);
-    border: 1px solid rgba(42, 38, 48, 0.25);
-    user-select: none;
-    -webkit-user-drag: none;
+    display: block;
 }
 
 .polaroid__legenda {
+    padding: 0.35rem 0 0.55rem;
+    text-align: center;
     font-family: var(--mao);
     font-weight: 700;
-    font-size: 1.6rem;
-    line-height: 1;
-    padding: 0.55rem 0 0.35rem;
-    color: var(--tinta);
+    font-size: 1.7rem;
+    line-height: 1.2;
 }
 
-.polaroid__fita {
+.adesivo {
     position: absolute;
-    top: -0.85rem;
-    left: 50%;
-    width: 5rem;
-    height: 1.6rem;
-    translate: -50% 0;
-    rotate: -4deg;
-    background: rgba(244, 163, 184, 0.65);
-    border-left: 2px dashed rgba(255, 255, 255, 0.7);
-    border-right: 2px dashed rgba(255, 255, 255, 0.7);
+    right: -0.9rem;
+    bottom: 2.6rem;
+    z-index: 2;
+    font-size: 2.2rem;
+    line-height: 1;
+    color: var(--rosa-forte);
+    text-shadow: 2px 2px 0 var(--tinta);
 }
 
 .cena--abertura {
@@ -553,18 +587,20 @@ body.is-locked {
         order: 0;
     }
 
-    .rabisco {
-        width: min(12rem, 52vw, 30svh);
+    .polaroid,
+    .cena:nth-of-type(even) .polaroid {
+        width: min(13rem, 58vw, 32svh);
         justify-self: center;
-    }
-
-    .polaroid {
-    width: min(11rem, 48vw, 28svh);
-    padding: 0.5rem 0.5rem 0.3rem;
+        padding: 0.6rem 0.6rem 0;
     }
 
     .polaroid__legenda {
-        font-size: 1.3rem;
+        font-size: 1.35rem;
+    }
+
+    .adesivo {
+        font-size: 1.8rem;
+        bottom: 2.1rem;
     }
 
     /* coração em cima, boneco embaixo à esquerda apontando para ele */
@@ -589,35 +625,5 @@ body.is-locked {
 @media (prefers-reduced-motion: reduce) {
     .petalas {
         display: none;
-    }
-}
-
-.cena:has(.polaroid--paisagem) {
-    grid-template-columns: minmax(14rem, 25rem) minmax(0, 32rem);
-    gap: clamp(1.5rem, 4vw, 3.5rem);
-}
-
-.polaroid.polaroid--paisagem {
-    max-width: 25rem;
-    padding: 0.85rem 0.85rem 0.65rem;
-}
-
-.polaroid.polaroid--paisagem .polaroid__foto {
-    aspect-ratio: 4 / 3;
-}
-
-.polaroid.polaroid--paisagem .polaroid__legenda {
-    font-size: 1.8rem;
-}
-
-@media (max-width: 700px) {
-    .cena:has(.polaroid--paisagem),
-    .cena:has(.polaroid--paisagem):nth-of-type(even) {
-        grid-template-columns: minmax(0, 26rem);
-    }
-
-    .polaroid.polaroid--paisagem {
-        width: min(17.5rem, 78vw, 36svh);
-        max-width: none;
     }
 }

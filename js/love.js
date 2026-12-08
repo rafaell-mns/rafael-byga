@@ -237,7 +237,7 @@
     const cenas = gsap.utils.toArray('.cena');
     trilho.style.setProperty('--cenas', cenas.length);
 
-    // rabisquinhos que flutuam em camadas (os mais "perto" passam mais rápido)
+    // enfeites que flutuam em camadas (os mais "perto" passam mais rápido)
     const FORMAS_ENFEITE = [
         'M20 34 C 4 22, 6 8, 15 9 C 17 10, 19 12, 20 15 C 21 12, 23 10, 25 9 C 34 8, 36 22, 20 34 Z',
         'M20 4 L24 15 L36 16 L27 24 L30 36 L20 29 L10 36 L13 24 L4 16 L16 15 Z',
@@ -288,7 +288,6 @@
 
     // detalhes coloridos "estalam" com mola de verdade (no tempo, não na rolagem)
     function estalar(alvos, tl) {
-        if (!alvos.length) return;
         const indo = !tl.scrollTrigger || tl.scrollTrigger.direction >= 0;
         if (indo) {
             gsap.fromTo(alvos, { scale: 0 }, { scale: 1, duration: 1.2, ease: 'elastic.out(1.2, 0.3)', stagger: 0.08, overwrite: true });
@@ -325,40 +324,43 @@
     }
 
     function coreografarCena(tl, cena, t, ultima, pequeno, divisoes) {
-        const rabisco = cena.querySelector('.rabisco, .polaroid');
-        const tracos = cena.querySelectorAll('.traco');
-        const detalhes = cena.querySelectorAll('.preenche, .bochecha');
-        // no celular as palavras inteiras se mexem (menos elementos = sem engasgo)
-        const divisao = SplitText.create(cena.querySelector('.cena__texto'), { type: pequeno ? 'words' : 'words,chars' });
+        const polaroid = cena.querySelector('.polaroid');
+        const foto = cena.querySelector('.polaroid__foto');
+        const adesivo = cena.querySelector('.adesivo');
+        // as palavras inteiras se mexem (textos longos: letra por letra seria lento demais)
+        const divisao = SplitText.create(cena.querySelector('.cena__texto'), { type: 'words' });
         divisoes.push(divisao);
-        const pedacos = pequeno ? divisao.words : divisao.chars;
-        if (detalhes.length) gsap.set(detalhes, { scale: 0, transformOrigin: '50% 50%' });
+        const pedacos = divisao.words;
+        const inclina = parseFloat(polaroid.style.getPropertyValue('--inclina')) || 0;
+        gsap.set(adesivo, { scale: 0, rotate: 12, transformOrigin: '50% 50%' });
 
-        // camada 1: entrada do desenho com sobra elástica
-        // camada 2: o traço se desenha
+        // camada 1: a polaroid cai na mesa com sobra elástica (a inclinação vem do CSS)
+        // camada 2: a foto "revela", como polaroid de verdade saindo da máquina
         // camada 3: texto cinematográfico (blur + Y + escala)
         // camada 4: a cor do fundo se funde com a da cena
         tl.set(cena, { autoAlpha: 1 }, t - 0.05)
             .to(palco, { backgroundColor: cena.dataset.cor, duration: 1.3, ease: 'sine.inOut' }, t - 0.5)
-            .fromTo(rabisco,
-                { autoAlpha: 0, y: 180, scale: 0.4, rotate: -18, filter: 'blur(0px)' },
-                { autoAlpha: 1, y: 0, scale: 1, rotate: 0, duration: 1, ease: 'back.out(1.7)' }, t)
+            .fromTo(polaroid,
+                { autoAlpha: 0, y: 220, scale: 0.5, rotate: inclina - 18, filter: 'blur(0px)' },
+                { autoAlpha: 1, y: 0, scale: 1, rotate: inclina, duration: 1, ease: 'back.out(1.7)' }, t)
+            .fromTo(foto,
+                { filter: 'brightness(2.4) saturate(0) blur(9px)' },
+                { filter: 'brightness(1) saturate(1) blur(0px)', duration: 1.4, ease: 'power1.out' }, t + 0.5)
             .fromTo(pedacos,
                 { autoAlpha: 0, yPercent: 130, scale: 0.3, rotate: 12, filter: 'blur(14px)' },
-                { autoAlpha: 1, yPercent: 0, scale: 1, rotate: 0, filter: 'blur(0px)', duration: 0.7, stagger: pequeno ? 0.07 : 0.018, ease: 'power3.out' }, t + 0.3)
-            .call(estalar, [detalhes, tl], t + 1.3);
-            if (tracos.length) tl.from(tracos, { drawSVG: '0%', duration: 1.2, stagger: 0.12, ease: 'power1.inOut' }, t + 0.1);
+                { autoAlpha: 1, yPercent: 0, scale: 1, rotate: 0, filter: 'blur(0px)', duration: 0.7, stagger: pequeno ? 0.05 : 0.04, ease: 'power3.out' }, t + 0.5)
+            .call(estalar, [adesivo, tl], t + 1.5);
 
         if (ultima) {
-            // a seta desce apontando para a pergunta e o fundo volta ao papel
-            tl.to(palco, { backgroundColor: '#fcfdff', duration: 0.8, ease: 'sine.inOut' }, t + 2)
-                .to(rabisco, { y: 50, duration: 0.8, ease: 'sine.inOut' }, t + 2);
-            return t + 2.8;
+            // a polaroid desce de leve apontando para a pergunta e o fundo volta ao papel
+            tl.to(palco, { backgroundColor: '#fcfdff', duration: 0.8, ease: 'sine.inOut' }, t + 2.4)
+                .to(polaroid, { y: 40, duration: 0.8, ease: 'sine.inOut' }, t + 2.4);
+            return t + 3.2;
         }
 
-        const saida = t + 2.4;
-        tl.to(rabisco, { y: -200, scale: 1.4, rotate: 12, autoAlpha: 0, filter: 'blur(10px)', duration: 0.9, ease: 'power2.in' }, saida)
-            .to(pedacos, { yPercent: -110, scale: 1.15, autoAlpha: 0, filter: 'blur(12px)', duration: 0.6, stagger: pequeno ? 0.04 : 0.008, ease: 'power2.in' }, saida)
+        const saida = t + 2.8;
+        tl.to(polaroid, { y: -200, scale: 1.3, rotate: inclina + 14, autoAlpha: 0, filter: 'blur(10px)', duration: 0.9, ease: 'power2.in' }, saida)
+            .to(pedacos, { yPercent: -110, scale: 1.15, autoAlpha: 0, filter: 'blur(12px)', duration: 0.6, stagger: pequeno ? 0.02 : 0.015, ease: 'power2.in' }, saida)
             .set(cena, { autoAlpha: 0 }, saida + 1.05);
         // a próxima cena entra enquanto esta ainda está saindo
         return saida + 0.55;
