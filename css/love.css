@@ -597,6 +597,97 @@ html:not(.anima) html:not(.anima) .adesivo {
     100% { transform: translateY(120vh) translateX(-20px) rotate3d(0, 0, 1, 220deg); opacity: 0; }
 }
 
+/* --- PRESENTES DESBLOQUEADOS --- */
+.festa__presentes {
+    margin: 0.75rem 0;
+}
+
+.botao--presentes {
+    --escala: 0.6;
+    background: #f5c76a;
+}
+
+.presentes {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1.5rem;
+    overflow-y: auto;
+    padding: max(1.25rem, env(safe-area-inset-top)) 1rem max(1.25rem, env(safe-area-inset-bottom)) calc(var(--margem-x) + 0.5rem);
+    background-color: var(--papel);
+    background-image: var(--folha);
+}
+
+.presentes__titulo {
+    font-family: var(--mao);
+    font-weight: 700;
+    font-size: clamp(2.25rem, 8vw, 4rem);
+    line-height: 1.1;
+    color: var(--rosa-forte);
+    text-align: center;
+    max-width: 16ch;
+}
+
+.presentes__lista {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem 2.5rem;
+}
+
+.presente {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.15rem;
+    width: min(16rem, 42vw);
+    font: inherit;
+    color: var(--tinta);
+    background: none;
+    border: none;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.presente svg {
+    width: 100%;
+    overflow: visible;
+}
+
+.presente:focus-visible {
+    outline: 3px dashed var(--rosa-forte);
+    outline-offset: 6px;
+}
+
+.presente__legenda {
+    font-family: var(--mao);
+    font-weight: 700;
+    font-size: 1.7rem;
+    line-height: 1.15;
+}
+
+.presente__dica {
+    color: var(--tinta-suave);
+}
+
+.presente[data-aberto] {
+    cursor: default;
+}
+
+.presente[data-aberto] .presente__dica {
+    visibility: hidden;
+}
+
+.fl {
+    stroke: var(--tinta);
+    stroke-width: 3;
+    stroke-linejoin: round;
+}
+
 /* --- CELULAR --- */
 @media (max-width: 700px) {
     :root {
@@ -637,6 +728,14 @@ html:not(.anima) html:not(.anima) .adesivo {
     .adesivo {
         font-size: 1.8rem;
         bottom: 2.1rem;
+    }
+
+    .presentes {
+        padding-left: calc(var(--margem-x) + 0.5rem);
+    }
+
+    .presente__legenda {
+        font-size: 1.35rem;
     }
 
     /* coração em cima, boneco embaixo à esquerda apontando para ele */

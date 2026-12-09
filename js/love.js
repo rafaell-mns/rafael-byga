@@ -35,6 +35,7 @@
     const coracao = $('coracao');
     const final = $('final');
     const mudo = $('mudo');
+    const presentes = $('presentes');
 
     // --- SOM E VIBRAÇÃO ---
     let audioCtx = null;
@@ -155,6 +156,14 @@
         return el;
     }
 
+    // baixa o GIF assim que a página abre, para ele aparecer na hora quando ela disser sim
+    let gifBaixado = null;
+    let urlGif = null;
+    fetch('images/biubiubiu.gif')
+        .then((r) => (r.ok ? r.blob() : null))
+        .then((blob) => { gifBaixado = blob; })
+        .catch(() => {});
+
     function carregarDesenho(depois) {
         let comecou = false;
         const comecar = (espera) => {
@@ -164,8 +173,10 @@
         };
         desenho.onload = () => comecar(DURACAO_GIF);
         desenho.onerror = () => comecar(800);
-        // recarrega o GIF para ele se desenhar do começo
-        desenho.src = 'images/biubiubiu.gif?v=' + Date.now();
+        // recarrega o GIF para ele se desenhar do começo; se ele já foi baixado, usa a cópia na memória (sem espera)
+        if (urlGif) URL.revokeObjectURL(urlGif);
+        urlGif = gifBaixado ? URL.createObjectURL(gifBaixado) : null;
+        desenho.src = urlGif || 'images/biubiubiu.gif?v=' + Date.now();
     }
 
     if (!temGsap) {
@@ -701,10 +712,90 @@
                 explosao(t.left + t.width / 2, t.top + t.height / 2, 24);
             }
             setTimeout(() => $('remontar').focus(), 400);
+            const botaoPresentes = $('abrir-presentes');
+            if (botaoPresentes.hidden) {
+                botaoPresentes.hidden = false;
+                gsap.fromTo(botaoPresentes, { scale: 0, rotate: -10 }, { scale: 1, rotate: 0, duration: 1.1, ease: 'elastic.out(1, 0.4)', delay: 1 });
+            }
         }
     }
 
     $('remontar').addEventListener('click', () => montarCoracao(true));
+
+    // --- PRESENTES DESBLOQUEADOS ---
+    // O botão dos presentes aparece quando o último coraçãozinho estoura.
+    let presentesPreparados = false;
+    const balancos = new Map();
+
+    function mostrarPresentes() {
+        if (!presentes.hidden) return;
+        presentes.hidden = false;
+        const caixas = gsap.utils.toArray('.presente');
+
+        if (!presentesPreparados) {
+            presentesPreparados = true;
+            gsap.set('.presente .item', { autoAlpha: 0, scale: 0, transformOrigin: '50% 80%' });
+        }
+
+        gsap.fromTo(presentes, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 });
+        gsap.fromTo('.presentes__titulo',
+            { autoAlpha: 0, y: -120, scale: 0.4, rotate: -6 },
+            { autoAlpha: 1, y: 0, scale: 1, rotate: 0, duration: 1.2, ease: 'elastic.out(1, 0.45)', delay: 0.2 });
+        gsap.fromTo(caixas,
+            { autoAlpha: 0, y: 320, rotate: (i) => (i ? 12 : -12) },
+            { autoAlpha: 1, y: 0, rotate: 0, duration: 1.1, ease: 'bounce.out', stagger: 0.2, delay: 0.5, clearProps: 'transform' });
+        gsap.fromTo('#fechar-presentes', { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, delay: 1.6 });
+
+        if (!semMovimento) {
+            caixas.forEach((btn, i) => {
+                if (btn.dataset.aberto || balancos.has(btn)) return;
+                balancos.set(btn, gsap.to(btn.querySelector('.caixa'), {
+                    rotate: i ? -3 : 3, transformOrigin: '50% 100%', duration: 0.5, repeat: -1, yoyo: true, ease: 'sine.inOut', delay: 1.8 + i * 0.25
+                }));
+            });
+        }
+    }
+
+    function abrirPresente(btn) {
+        if (btn.dataset.aberto) return;
+        btn.dataset.aberto = '1';
+        prepararSom();
+        vibrar([30, 40, 60]);
+        const wob = balancos.get(btn);
+        if (wob) wob.kill();
+        const caixa = btn.querySelector('.caixa');
+        const tampa = btn.querySelector('.tampa');
+        const itens = btn.querySelectorAll('.item');
+        const legenda = btn.querySelector('.presente__legenda');
+        const r = btn.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height * 0.45;
+
+        gsap.set(caixa, { rotate: 0 });
+        gsap.timeline()
+            .to(legenda, { autoAlpha: 0, duration: 0.25 }, 0)
+            .to(caixa, { keyframes: { x: [0, -7, 7, -7, 7, -3, 0] }, duration: 0.45, ease: 'none' }, 0)
+            .to(tampa, { y: -110, rotate: -28, autoAlpha: 0, transformOrigin: '50% 100%', duration: 0.55, ease: 'back.out(1.6)' })
+            .add(() => { plop(0.3); explosao(cx, cy, 20); }, '<0.1')
+            .to(caixa, { scale: 0, autoAlpha: 0, transformOrigin: '50% 100%', duration: 0.35, ease: 'back.in(2)' }, '>-0.1')
+            .to(itens, { autoAlpha: 1, scale: 1, duration: 1.2, ease: 'elastic.out(1, 0.4)', stagger: 0.18 }, '>-0.05')
+            .add(() => {
+                legenda.textContent = btn.dataset.revelado;
+                gsap.fromTo(legenda, { scale: 0.6, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 0.8, ease: 'elastic.out(1, 0.5)' });
+                if (document.querySelectorAll('.presente[data-aberto]').length === 2) {
+                    explosao(window.innerWidth / 2, window.innerHeight * 0.5, 30);
+                    vibrar([40, 80, 40]);
+                }
+            }, '<0.2');
+    }
+
+    function fecharPresentes() {
+        gsap.to(presentes, { autoAlpha: 0, duration: 0.4, onComplete: () => { presentes.hidden = true; } });
+    }
+
+    $('abrir-presentes').addEventListener('click', mostrarPresentes);
+    $('fechar-presentes').addEventListener('click', fecharPresentes);
+    document.querySelectorAll('.presente').forEach((btn) => btn.addEventListener('click', () => abrirPresente(btn)));
 
     // as fontes mudam o tamanho das letras: recalcula as posições quando chegarem
     if (document.fonts) document.fonts.ready.then(() => ScrollTrigger.refresh());
@@ -728,5 +819,6 @@
             });
         });
         $('remontar').hidden = true;
+        $('abrir-presentes').hidden = true;
     }
 })();

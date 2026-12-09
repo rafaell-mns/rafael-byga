@@ -195,10 +195,82 @@
     <div class="festa__final" id="final">
       <p class="festa__frase">Prometo cuidar bem desse coração.</p>
       <p class="festa__dica">Passa o dedo nos coraçõezinhos pra estourar.</p>
+      <div class="festa__presentes">
+        <button class="botao botao--presentes" id="abrir-presentes" type="button" hidden>🎁 Ver meus 2 presentes</button>
+      </div>
       <div class="festa__acoes">
         <button class="link" id="remontar" type="button">Montar o coração de novo</button>
         <button class="link" id="reiniciar" type="button">Ver tudo desde o começo</button>
       </div>
+    </div>
+    <!-- Presentes desbloqueados: cada caixa vira o que tem dentro -->
+    <div class="presentes" id="presentes" hidden role="dialog" aria-labelledby="presentes-titulo">
+      <h2 class="presentes__titulo" id="presentes-titulo">Você desbloqueou 2 presentes!</h2>
+      <div class="presentes__lista">
+        <button class="presente" type="button" data-revelado="Uma aliança pra você">
+          <svg viewBox="0 0 200 170" aria-hidden="true">
+            <g class="caixa">
+              <rect class="papel" x="55" y="86" width="90" height="70" style="fill:#dde9ff"/>
+              <rect class="preenche" x="93" y="86" width="14" height="70" style="fill:#f5c76a"/>
+              <g class="tampa">
+                <rect class="papel" x="48" y="66" width="104" height="24" style="fill:#c9dbff"/>
+                <rect class="preenche" x="93" y="66" width="14" height="24" style="fill:#f5c76a"/>
+                <path class="preenche" d="M100 66 C 70 28, 58 62, 100 66 Z" style="fill:#f5c76a"/>
+                <path class="preenche" d="M100 66 C 130 28, 142 62, 100 66 Z" style="fill:#f5c76a"/>
+              </g>
+            </g>
+            <g class="item">
+              <ellipse cx="100" cy="116" rx="32" ry="34" fill="none" style="stroke:#2a2630;stroke-width:15"/>
+              <ellipse cx="100" cy="116" rx="32" ry="34" fill="none" style="stroke:#f5c76a;stroke-width:8"/>
+              <polygon class="fl" points="100,40 118,56 100,78 82,56" style="fill:#d9f1f7"/>
+              <path class="traco-fino" d="M82 56 L118 56 M100 40 L93 56 L100 78 L107 56 Z"/>
+            </g>
+            <g class="item">
+              <path class="traco" style="stroke:#f5c76a;stroke-width:4" d="M42 52 L42 68 M34 60 L50 60 M160 34 L160 50 M152 42 L168 42 M166 100 L166 112 M160 106 L172 106"/>
+            </g>
+          </svg>
+          <span class="presente__legenda">Presente 1</span>
+          <span class="presente__dica">toque pra abrir</span>
+        </button>
+
+        <button class="presente" type="button" data-revelado="Um buquê e um chocolate">
+          <svg viewBox="0 0 200 170" aria-hidden="true">
+            <g class="caixa">
+              <rect class="papel" x="55" y="86" width="90" height="70" style="fill:#ffd9e3"/>
+              <rect class="preenche" x="93" y="86" width="14" height="70"/>
+              <g class="tampa">
+                <rect class="papel" x="48" y="66" width="104" height="24" style="fill:#ffc2d4"/>
+                <rect class="preenche" x="93" y="66" width="14" height="24"/>
+                <path class="preenche" d="M100 66 C 70 28, 58 62, 100 66 Z"/>
+                <path class="preenche" d="M100 66 C 130 28, 142 62, 100 66 Z"/>
+              </g>
+            </g>
+            <g class="item">
+              <g>
+                <path class="traco" style="stroke:#4f9d63" d="M62 100 L40 70 M62 100 L62 56 M62 100 L84 70"/>
+                <g class="fl" style="fill:#c3a8f0"><circle cx="40" cy="59" r="7.5"/><circle cx="49" cy="66" r="7.5"/><circle cx="46" cy="76" r="7.5"/><circle cx="34" cy="76" r="7.5"/><circle cx="31" cy="66" r="7.5"/></g>
+                <circle class="fl" cx="40" cy="68" r="5.5" style="fill:#f5c76a"/>
+                <g class="fl" style="fill:#9cc3f0"><circle cx="84" cy="59" r="7.5"/><circle cx="93" cy="66" r="7.5"/><circle cx="90" cy="76" r="7.5"/><circle cx="78" cy="76" r="7.5"/><circle cx="75" cy="66" r="7.5"/></g>
+                <circle class="fl" cx="84" cy="68" r="5.5" style="fill:#f5c76a"/>
+                <g class="fl" style="fill:#f4a3b8"><circle cx="62" cy="43" r="7.5"/><circle cx="71" cy="50" r="7.5"/><circle cx="68" cy="60" r="7.5"/><circle cx="56" cy="60" r="7.5"/><circle cx="53" cy="50" r="7.5"/></g>
+                <circle class="fl" cx="62" cy="52" r="5.5" style="fill:#f5c76a"/>
+                <path class="preenche" d="M28 98 L96 98 L62 158 Z" style="fill:#f0e6ff"/>
+              </g>
+            </g>
+            <g class="item">
+              <g transform="translate(150 112) rotate(-10)">
+                <rect class="fl" x="-26" y="-44" width="52" height="88" rx="5" style="fill:#8b5a3c"/>
+                <path d="M-26 -24 L26 -24 M-26 24 L26 24 M0 -44 L0 -12 M0 12 L0 44" style="stroke:#5c3a26;stroke-width:3;fill:none"/>
+                <rect class="fl" x="-26" y="-12" width="52" height="24" style="fill:#f4a3b8"/>
+                <text x="0" y="8" text-anchor="middle" font-size="22" style="fill:#d9607f">♥</text>
+              </g>
+            </g>
+          </svg>
+          <span class="presente__legenda">Presente 2</span>
+          <span class="presente__dica">toque pra abrir</span>
+        </button>
+      </div>
+      <button class="link" id="fechar-presentes" type="button">Voltar</button>
     </div>
     <audio id="musica" loop preload="none" src="MP3/1.mp3"></audio>
   </section>
