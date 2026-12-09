@@ -300,6 +300,14 @@ html:not(.anima) html:not(.anima) .adesivo {
     text-shadow: 2px 2px 0 var(--tinta);
 }
 
+/* rabisco que se desenha sozinho até virar uma seta apontando para a pergunta */
+.rabisco {
+    width: 100%;
+    max-width: 15rem;
+    justify-self: center;
+    overflow: visible;
+}
+
 .cena--abertura {
     display: flex;
     flex-direction: column;
@@ -596,6 +604,10 @@ html:not(.anima) html:not(.anima) .adesivo {
 
     .polaroid__legenda {
         font-size: 1.35rem;
+    }
+
+    .rabisco {
+        width: min(10rem, 45vw, 28svh);
     }
 
     .adesivo {

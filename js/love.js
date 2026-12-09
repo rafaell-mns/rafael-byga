@@ -366,6 +366,32 @@
         return saida + 0.55;
     }
 
+    // cena final: o rabisco se desenha, vira seta e o coração estala na ponta
+    function coreografarRabisco(tl, cena, t, pequeno, divisoes) {
+        const rabisco = cena.querySelector('.rabisco');
+        const [linha, ponta] = rabisco.querySelectorAll('.traco');
+        const coracaoRabisco = rabisco.querySelector('.preenche');
+        const divisao = SplitText.create(cena.querySelector('.cena__texto'), { type: 'words' });
+        divisoes.push(divisao);
+        const pedacos = divisao.words;
+        gsap.set(coracaoRabisco, { scale: 0, transformOrigin: '50% 50%' });
+
+        tl.set(cena, { autoAlpha: 1 }, t - 0.05)
+            .to(palco, { backgroundColor: cena.dataset.cor, duration: 1.3, ease: 'sine.inOut' }, t - 0.5)
+            .fromTo(pedacos,
+                { autoAlpha: 0, yPercent: 130, scale: 0.3, rotate: 12, filter: 'blur(14px)' },
+                { autoAlpha: 1, yPercent: 0, scale: 1, rotate: 0, filter: 'blur(0px)', duration: 0.7, stagger: pequeno ? 0.05 : 0.04, ease: 'power3.out' }, t + 0.3)
+            // o traço serpenteia de cima para baixo...
+            .fromTo(linha, { drawSVG: '0% 0%' }, { drawSVG: '0% 100%', duration: 1.6, ease: 'power1.inOut' }, t + 0.5)
+            // ...a pontinha da seta se fecha no fim do traço...
+            .fromTo(ponta, { drawSVG: '0% 0%' }, { drawSVG: '0% 100%', duration: 0.4, ease: 'power1.out' }, t + 2.1)
+            // ...e o coraçãozinho estala
+            .call(estalar, [coracaoRabisco, tl], t + 2.5)
+            // no fim a seta desce de leve apontando para a pergunta (o fundo já é o papel da pergunta)
+            .to(rabisco, { y: 40, duration: 0.8, ease: 'sine.inOut' }, t + 3.4);
+        return t + 4.2;
+    }
+
     const mm = gsap.matchMedia();
     mm.add({ pequeno: '(max-width: 700px)', grande: '(min-width: 701px)' }, (contexto) => {
         const { pequeno } = contexto.conditions;
@@ -378,7 +404,9 @@
         coreografarAbertura(tl, cenas[0], divisoes);
         let t = 2.3;
         cenas.slice(1).forEach((cena, i, lista) => {
-            t = coreografarCena(tl, cena, t, i === lista.length - 1, pequeno, divisoes);
+            t = cena.classList.contains('cena--rabisco')
+                ? coreografarRabisco(tl, cena, t, pequeno, divisoes)
+                : coreografarCena(tl, cena, t, i === lista.length - 1, pequeno, divisoes);
         });
 
         return () => divisoes.forEach((d) => d.revert());
