@@ -611,6 +611,11 @@ html:not(.anima) html:not(.anima) .adesivo {
         width: min(10rem, 45vw, 28svh);
     }
 
+    /* mensagem em cima, seta embaixo */
+    .cena.cena--rabisco:nth-of-type(n) .cena__texto {
+        order: -1;
+    }
+
     .adesivo {
         font-size: 1.8rem;
         bottom: 2.1rem;
