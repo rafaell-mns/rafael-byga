@@ -487,6 +487,7 @@ html:not(.anima) html:not(.anima) .adesivo {
     flex: none;
     width: calc(13 * var(--u));
     height: calc(11 * var(--u));
+    touch-action: none; /* arrastar o dedo estoura em vez de rolar a página */
 }
 
 .coracao.brilho {
@@ -510,7 +511,7 @@ html:not(.anima) html:not(.anima) .adesivo {
     background: url("../images/coracao-rosa.svg") center / contain no-repeat;
     cursor: pointer;
     pointer-events: auto;
-    touch-action: manipulation;
+    touch-action: none;
 }
 
 .quadrado.estourado {

@@ -624,9 +624,29 @@
         vibrar([40, 80, 40]);
     }
 
+    // tocar estoura o coração e os vizinhos; passar o dedo/mouse por cima estoura um a um
+    const coord = (q, eixo) => parseFloat(q.style.getPropertyValue(eixo));
+
     function explodir(e) {
         const q = e.currentTarget;
-        if (q.dataset.estourado) return;
+        const x = coord(q, '--x');
+        const y = coord(q, '--y');
+        const vizinhos = [...coracao.querySelectorAll('.quadrado')]
+            .filter((o) => !o.dataset.estourado)
+            .map((o) => ({ o, d: Math.hypot(coord(o, '--x') - x, coord(o, '--y') - y) }))
+            .filter(({ d }) => d <= 2.3)
+            .sort((a, b) => a.d - b.d);
+        vizinhos.forEach(({ o }, i) => setTimeout(() => estourar(o), i * 35));
+    }
+
+    coracao.addEventListener('pointermove', (e) => {
+        if (montagem && montagem.isActive()) return; // espera as peças terminarem de cair
+        const alvo = document.elementFromPoint(e.clientX, e.clientY);
+        if (alvo && alvo.classList.contains('quadrado')) estourar(alvo);
+    });
+
+    function estourar(q) {
+        if (!q.isConnected || q.dataset.estourado) return;
         q.dataset.estourado = '1';
         prepararSom();
         plop(0.5);
