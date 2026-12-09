@@ -556,6 +556,7 @@
     let montagem = null;
     let batida = null;
     let estourados = 0;
+    let teAmo = null;
 
     sim.addEventListener('click', (e) => {
         if (!pronta) return;
@@ -605,6 +606,12 @@
         }
         gsap.set(coracao, { scale: 1 });
         coracao.replaceChildren();
+        // frase escondida atrás das peças: é revelada conforme elas estouram
+        teAmo = document.createElement('div');
+        teAmo.className = 'te-amo';
+        teAmo.textContent = 'Te amo!';
+        teAmo.setAttribute('aria-hidden', 'true');
+        coracao.appendChild(teAmo);
         coracao.classList.remove('brilho');
         gsap.set(final, { autoAlpha: 0, y: 30 });
         estourados = 0;
@@ -683,8 +690,16 @@
             });
         }
 
-        if (++estourados === TOTAL_QUADRADOS) {
+        estourados++;
+        if (teAmo) gsap.to(teAmo, { opacity: estourados / TOTAL_QUADRADOS, duration: 0.3, overwrite: true });
+
+        if (estourados === TOTAL_QUADRADOS) {
             if (batida) batida.pause();
+            if (teAmo) {
+                gsap.fromTo(teAmo, { scale: 0.7 }, { scale: 1, opacity: 1, duration: 1, ease: 'elastic.out(1, 0.4)', overwrite: true });
+                const t = teAmo.getBoundingClientRect();
+                explosao(t.left + t.width / 2, t.top + t.height / 2, 24);
+            }
             setTimeout(() => $('remontar').focus(), 400);
         }
     }

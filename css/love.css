@@ -518,6 +518,24 @@ html:not(.anima) html:not(.anima) .adesivo {
     visibility: hidden;
 }
 
+.te-amo {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-bottom: calc(var(--u) * 0.5);
+    font-family: var(--mao);
+    font-weight: 700;
+    font-size: calc(var(--u) * 2.6);
+    line-height: 1;
+    color: var(--rosa-forte);
+    opacity: 0;
+    pointer-events: none;
+    user-select: none;
+}
+
 .festa__final {
     position: relative;
     z-index: 3;
