@@ -303,14 +303,6 @@
         const selo = cena.querySelector('.envelope__selo');
         const dica = cena.querySelector('.abertura__dica');
 
-        // entrada ao abrir a página: o envelope cai quicando e o título pula letra por letra
-        gsap.timeline({ delay: 0.25 })
-            .from(envelope, { y: -window.innerHeight * 0.7, rotate: -25, scale: 0.6, duration: 1.4, ease: 'bounce.out' })
-            .from(selo, { scale: 0, transformOrigin: '50% 50%', duration: 1.1, ease: 'elastic.out(1.2, 0.3)' }, 0.9)
-            .from(titulo.chars, { autoAlpha: 0, y: 70, rotate: () => aleatorio(-30, 30), scale: 0.3, duration: 1.2, ease: 'elastic.out(1, 0.5)', stagger: 0.03 }, 0.5)
-            .from(dica, { autoAlpha: 0, y: 20, duration: 0.6 }, 1.4);
-        if (!semMovimento) gsap.to(dica.querySelector('span'), { y: 6, repeat: -1, yoyo: true, duration: 0.7, ease: 'sine.inOut' });
-
         // rolando: o selo estoura, a aba abre, a carta sobe e voa na sua direção
         tl.to(dica, { autoAlpha: 0, y: 30, duration: 0.3 }, 0)
             .to(selo, { scale: 1.5, transformOrigin: '50% 50%', duration: 0.25, ease: 'power2.out' }, 0)
@@ -320,7 +312,29 @@
             .to('.envelope__carta', { y: -100, duration: 0.7, ease: 'power2.inOut' }, 0.95)
             .to(titulo.chars, { yPercent: -130, autoAlpha: 0, filter: 'blur(10px)', stagger: { each: 0.012, from: 'center' }, duration: 0.5, ease: 'power2.in' }, 0.95)
             .to('.envelope__parte', { y: 320, rotate: 8, autoAlpha: 0, transformOrigin: '50% 50%', duration: 0.8, ease: 'power2.in' }, 1.55)
-            .to('.envelope__carta', { scale: 4, autoAlpha: 0, transformOrigin: '50% 50%', duration: 0.9, ease: 'power2.in' }, 1.6);
+            .to('.envelope__carta', { scale: 4, autoAlpha: 0, transformOrigin: '50% 50%', duration: 0.9, ease: 'power2.in' }, 1.6)
+            // garantia: passada a abertura, nada dela pode ficar visível no fundo (nem com rolagem rápida)
+            .set(cena, { autoAlpha: 0 }, 2.5);
+
+        // entrada ao abrir a página: o envelope cai quicando e o título pula letra por letra.
+        // Criada DEPOIS da saída para a saída guardar os valores limpos de cada elemento.
+        const entrada = gsap.timeline({ delay: 0.25 })
+            .from(envelope, { y: -window.innerHeight * 0.7, rotate: -25, scale: 0.6, duration: 1.4, ease: 'bounce.out' })
+            .from(selo, { scale: 0, transformOrigin: '50% 50%', duration: 1.1, ease: 'elastic.out(1.2, 0.3)' }, 0.9)
+            .from(titulo.chars, { autoAlpha: 0, y: 70, rotate: () => aleatorio(-30, 30), scale: 0.3, duration: 1.2, ease: 'elastic.out(1, 0.5)', stagger: 0.03 }, 0.5)
+            .from(dica, { autoAlpha: 0, y: 20, duration: 0.6 }, 1.4);
+        const balanco = semMovimento ? null : gsap.to(dica.querySelector('span'), { y: 6, repeat: -1, yoyo: true, duration: 0.7, ease: 'sine.inOut' });
+
+        // se a rolagem começar antes da entrada acabar, a entrada termina na hora:
+        // senão ela terminaria depois e desfaria a saída (sobrava a dica e o título borrado ao fundo)
+        ScrollTrigger.create({
+            trigger: trilho,
+            start: 'top top',
+            end: 'bottom bottom',
+            onUpdate: (self) => {
+                if (self.scroll() > 4 && entrada.progress() < 1) entrada.progress(1);
+            }
+        });
     }
 
     function coreografarCena(tl, cena, t, ultima, pequeno, divisoes) {
